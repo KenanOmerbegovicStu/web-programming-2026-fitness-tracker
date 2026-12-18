@@ -58,6 +58,43 @@ class BaseService
     {
     }
 
+    /**
+     * Ownership: a user may only access their own rows, an admin every row.
+     * Load the entity first (404), then check the owner (403).
+     * $current_user = null (no logged-in user, e.g. rest/services/test.php) checks nothing - routes always pass it.
+     */
+    protected function check_owner($entity, $current_user)
+    {
+        if ($current_user === null || $current_user['role'] === Roles::ADMIN) {
+            return;
+        }
+        if ((int) $entity['user_id'] !== (int) $current_user['id']) {
+            throw new ForbiddenException("You can only access your own " . strtolower($this->entity_name) . "s.");
+        }
+    }
+
+    /** /users/{id}/... : a user may only ask for their own id, an admin for any id. */
+    protected function check_user_access($user_id, $current_user)
+    {
+        if ($current_user !== null && $current_user['role'] !== Roles::ADMIN
+            && (int) $user_id !== (int) $current_user['id']) {
+            throw new ForbiddenException("You can only access your own data.");
+        }
+    }
+
+    /**
+     * Mass assignment: user_id comes from the token, never from the body.
+     * A user always works as themselves; an admin may name another user (default: themselves).
+     */
+    protected function set_owner($entity, $current_user)
+    {
+        if ($current_user !== null
+            && ($current_user['role'] !== Roles::ADMIN || !$this->has_value($entity, 'user_id'))) {
+            $entity['user_id'] = $current_user['id'];
+        }
+        return $entity;
+    }
+
     /** An empty string from a form means "no value": turn it into NULL for optional columns. */
     protected function empty_to_null($entity, $fields)
     {

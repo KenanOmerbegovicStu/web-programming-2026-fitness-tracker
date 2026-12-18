@@ -1,8 +1,9 @@
 /*
  * jquery.spapp - minimal hash-based router for single-page applications.
  * Taken from the old project (frontend/assets/js/jquery.spapp.js).
- * Change: a view template is loaded only once, on the first visit; later
- * visits just show the already loaded section again.
+ * Changes: a view template is loaded only once, on the first visit; later
+ * visits just show the already loaded section again. Templates are requested
+ * with cache: false, so the browser never shows an old copy of a changed view.
  */
 (function ($) {
   $.spapp = function (options) {
@@ -60,7 +61,7 @@
         }
         route.onReady();
       } else {
-        $.get(config.templateDir + route.load)
+        $.get({ url: config.templateDir + route.load, cache: false })
           .done(function (data) {
             elm.html(data);
             route.loaded = true;

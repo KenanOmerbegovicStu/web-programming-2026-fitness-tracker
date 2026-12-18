@@ -41,7 +41,9 @@
         <h1 class="h3 fw-bold mb-1">Create your account</h1>
         <p class="text-body-secondary mb-4">It's free and takes less than a minute.</p>
 
-        <form id="register-form" data-next-view="login">
+        <div class="alert alert-danger d-none" id="register-error" role="alert"></div>
+
+        <form id="register-form">
           <div class="mb-3">
             <label for="register-full-name" class="form-label">Full name</label>
             <input type="text" class="form-control" id="register-full-name" name="full_name"
@@ -65,7 +67,7 @@
               <input type="password" class="form-control" id="register-confirm-password" name="confirm_password"
                      autocomplete="new-password" minlength="8" required>
             </div>
-            <div class="col-12 form-text mt-1">At least 8 characters.</div>
+            <div class="col-12 form-text mt-1">At least 8 characters, with a letter and a number.</div>
           </div>
 
           <div class="row g-3 mb-4">

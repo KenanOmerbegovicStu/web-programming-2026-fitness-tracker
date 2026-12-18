@@ -128,6 +128,24 @@ main#spapp > section {
   display: none;
 }
 
+/* Admin-only links, buttons and views are hidden for everybody who is not an admin (body gets role-admin in app.js).
+   This is only what the UI shows: the backend answers 403 anyway (RoleMiddleware). */
+body:not(.role-admin) .admin-only {
+  display: none !important;
+}
+
+/* Toasts above Bootstrap modals and the sticky navbar */
+#toast-container {
+  z-index: 2000;
+}
+
+/* DataTables: the search box fits the Bootstrap look and works on small screens */
+div.dt-container .dt-search input {
+  margin-left: 0;
+  width: 100%;
+  max-width: 16rem;
+}
+
 /* ---------- Login and register ---------- */
 .auth-wrapper {
   min-height: 100vh;
@@ -376,4 +394,18 @@ main#spapp > section {
   letter-spacing: 0.05em;
   color: var(--bs-secondary-color);
   white-space: nowrap;
+}
+
+/* Discover: wger pictures have different sizes - show them all in the same frame */
+.discover-image {
+  height: 160px;
+  object-fit: contain;
+  background-color: #fff;
+  padding: 0.5rem;
+}
+
+/* Progress: Chart.js needs a parent with a fixed height (maintainAspectRatio: false) */
+.chart-box {
+  position: relative;
+  height: 16rem;
 }

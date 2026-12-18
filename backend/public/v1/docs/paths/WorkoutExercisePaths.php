@@ -11,6 +11,8 @@ class WorkoutExercisePaths
         parameters: [new OA\Parameter(name: 'id', in: 'path', required: true, example: 4, schema: new OA\Schema(type: 'integer'))],
         responses: [
             new OA\Response(response: 200, description: 'The entry', content: new OA\JsonContent(ref: '#/components/schemas/WorkoutExercise')),
+            new OA\Response(response: 401, description: 'Missing, invalid or expired token', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 403, description: 'Not your workout', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
             new OA\Response(response: 404, description: 'Workout exercise not found', content: new OA\JsonContent(ref: '#/components/schemas/Error'))
         ]
     )]
@@ -25,7 +27,9 @@ class WorkoutExercisePaths
         responses: [
             new OA\Response(response: 201, description: 'The new entry', content: new OA\JsonContent(ref: '#/components/schemas/WorkoutExercise')),
             new OA\Response(response: 400, description: 'Unknown workout or exercise, or the fields do not fit the exercise type',
-                content: new OA\JsonContent(ref: '#/components/schemas/Error'))
+                content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 401, description: 'Missing, invalid or expired token', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 403, description: 'Not your workout', content: new OA\JsonContent(ref: '#/components/schemas/Error'))
         ]
     )]
     public function postWorkoutExercises() {}
@@ -40,6 +44,8 @@ class WorkoutExercisePaths
             new OA\Response(response: 200, description: 'The updated entry', content: new OA\JsonContent(ref: '#/components/schemas/WorkoutExercise')),
             new OA\Response(response: 400, description: 'Unknown workout or exercise, or the fields do not fit the exercise type',
                 content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 401, description: 'Missing, invalid or expired token', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 403, description: 'Not your workout', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
             new OA\Response(response: 404, description: 'Workout exercise not found', content: new OA\JsonContent(ref: '#/components/schemas/Error'))
         ]
     )]
@@ -52,6 +58,8 @@ class WorkoutExercisePaths
         parameters: [new OA\Parameter(name: 'id', in: 'path', required: true, example: 4, schema: new OA\Schema(type: 'integer'))],
         responses: [
             new OA\Response(response: 200, description: 'Deleted', content: new OA\JsonContent(ref: '#/components/schemas/Message')),
+            new OA\Response(response: 401, description: 'Missing, invalid or expired token', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 403, description: 'Not your workout', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
             new OA\Response(response: 404, description: 'Workout exercise not found', content: new OA\JsonContent(ref: '#/components/schemas/Error'))
         ]
     )]
