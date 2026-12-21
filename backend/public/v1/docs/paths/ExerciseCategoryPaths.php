@@ -10,7 +10,8 @@ class ExerciseCategoryPaths
         summary: 'List all categories with their number of exercises',
         responses: [
             new OA\Response(response: 200, description: 'All categories',
-                content: new OA\JsonContent(type: 'array', items: new OA\Items(ref: '#/components/schemas/ExerciseCategory')))
+                content: new OA\JsonContent(type: 'array', items: new OA\Items(ref: '#/components/schemas/ExerciseCategory'))),
+            new OA\Response(response: 401, description: 'Missing, invalid or expired token', content: new OA\JsonContent(ref: '#/components/schemas/Error'))
         ]
     )]
     public function getExerciseCategories() {}
@@ -22,6 +23,7 @@ class ExerciseCategoryPaths
         parameters: [new OA\Parameter(name: 'id', in: 'path', required: true, example: 1, schema: new OA\Schema(type: 'integer'))],
         responses: [
             new OA\Response(response: 200, description: 'The category', content: new OA\JsonContent(ref: '#/components/schemas/ExerciseCategory')),
+            new OA\Response(response: 401, description: 'Missing, invalid or expired token', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
             new OA\Response(response: 404, description: 'Exercise category not found', content: new OA\JsonContent(ref: '#/components/schemas/Error'))
         ]
     )]
@@ -35,7 +37,9 @@ class ExerciseCategoryPaths
         requestBody: new OA\RequestBody(required: true, content: new OA\JsonContent(ref: '#/components/schemas/ExerciseCategoryInput')),
         responses: [
             new OA\Response(response: 201, description: 'The new category', content: new OA\JsonContent(ref: '#/components/schemas/ExerciseCategory')),
-            new OA\Response(response: 400, description: 'Invalid data or the name already exists', content: new OA\JsonContent(ref: '#/components/schemas/Error'))
+            new OA\Response(response: 400, description: 'Invalid data or the name already exists', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 401, description: 'Missing, invalid or expired token', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 403, description: 'Admins only', content: new OA\JsonContent(ref: '#/components/schemas/Error'))
         ]
     )]
     public function postExerciseCategories() {}
@@ -51,6 +55,8 @@ class ExerciseCategoryPaths
             new OA\Response(response: 200, description: 'The updated category', content: new OA\JsonContent(ref: '#/components/schemas/ExerciseCategory')),
             new OA\Response(response: 400, description: 'Invalid data, the name already exists, or the type is in use',
                 content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 401, description: 'Missing, invalid or expired token', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 403, description: 'Admins only', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
             new OA\Response(response: 404, description: 'Exercise category not found', content: new OA\JsonContent(ref: '#/components/schemas/Error'))
         ]
     )]
@@ -65,6 +71,8 @@ class ExerciseCategoryPaths
         responses: [
             new OA\Response(response: 200, description: 'Deleted', content: new OA\JsonContent(ref: '#/components/schemas/Message')),
             new OA\Response(response: 400, description: 'The category still contains exercises', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 401, description: 'Missing, invalid or expired token', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 403, description: 'Admins only', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
             new OA\Response(response: 404, description: 'Exercise category not found', content: new OA\JsonContent(ref: '#/components/schemas/Error'))
         ]
     )]
@@ -78,6 +86,7 @@ class ExerciseCategoryPaths
         responses: [
             new OA\Response(response: 200, description: 'The exercises (an empty list for an empty category)',
                 content: new OA\JsonContent(type: 'array', items: new OA\Items(ref: '#/components/schemas/Exercise'))),
+            new OA\Response(response: 401, description: 'Missing, invalid or expired token', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
             new OA\Response(response: 404, description: 'Exercise category not found', content: new OA\JsonContent(ref: '#/components/schemas/Error'))
         ]
     )]

@@ -16,6 +16,7 @@ class ExternalPaths
         responses: [
             new OA\Response(response: 200, description: 'The matching exercises', content: new OA\JsonContent(ref: '#/components/schemas/ExternalSearchResult')),
             new OA\Response(response: 400, description: 'Missing or invalid search text', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 401, description: 'Missing, invalid or expired token', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
             new OA\Response(response: 503, description: 'The wger API is not available', content: new OA\JsonContent(ref: '#/components/schemas/Error'))
         ]
     )]

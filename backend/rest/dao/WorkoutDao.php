@@ -3,14 +3,21 @@ require_once __DIR__ . '/BaseDao.php';
 
 class WorkoutDao extends BaseDao
 {
-    /** Workouts with the number of exercises in each (shown in Workout History). */
-    private const SELECT_WITH_COUNT = "SELECT w.*, COUNT(we.id) AS exercise_count
+    /** Workouts with the owner's name and the number of exercises in each (Workout History, admin panel). */
+    private const SELECT_WITH_COUNT = "SELECT w.*, u.full_name AS user_name, COUNT(we.id) AS exercise_count
                                        FROM workouts w
+                                       JOIN users u ON u.id = w.user_id
                                        LEFT JOIN workout_exercises we ON we.workout_id = w.id";
 
     public function __construct()
     {
         parent::__construct('workouts', ['user_id', 'workout_date', 'workout_type', 'duration_minutes', 'calories', 'notes']);
+    }
+
+    /** Admin panel: every workout of every user, with the user's name, newest first. */
+    public function get_all()
+    {
+        return $this->query(self::SELECT_WITH_COUNT . " GROUP BY w.id ORDER BY w.workout_date DESC, w.id DESC");
     }
 
     public function get_by_user($user_id)

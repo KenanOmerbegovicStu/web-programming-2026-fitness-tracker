@@ -1,8 +1,9 @@
 <?php
+// Only exercises of your own workouts (an admin: of every workout).
 // The list of one workout's exercises is GET /workouts/@id/exercises (WorkoutRoutes.php)
 
 Flight::route('GET /workout-exercises/@id:[0-9]+', function ($id) {
-    Flight::json(Flight::workout_exercise_service()->get_by_id($id));
+    Flight::json(Flight::workout_exercise_service()->get_by_id($id, Flight::get('user')));
 });
 
 /**
@@ -12,15 +13,15 @@ Flight::route('GET /workout-exercises/@id:[0-9]+', function ($id) {
  */
 Flight::route('POST /workout-exercises', function () {
     $data = Flight::request()->data->getData();
-    Flight::json(Flight::workout_exercise_service()->add($data), 201);
+    Flight::json(Flight::workout_exercise_service()->add($data, Flight::get('user')), 201);
 });
 
 Flight::route('PUT /workout-exercises/@id:[0-9]+', function ($id) {
     $data = Flight::request()->data->getData();
-    Flight::json(Flight::workout_exercise_service()->update($data, $id));
+    Flight::json(Flight::workout_exercise_service()->update($data, $id, Flight::get('user')));
 });
 
 Flight::route('DELETE /workout-exercises/@id:[0-9]+', function ($id) {
-    Flight::workout_exercise_service()->delete($id);
+    Flight::workout_exercise_service()->delete($id, Flight::get('user'));
     Flight::json(['message' => 'Workout exercise deleted.']);
 });

@@ -19,9 +19,27 @@ class PersonalRecordService extends BaseService
         $this->exercise_dao = $exercise_dao ?? new ExerciseDao();
     }
 
-    public function add($record)
+    /** GET /personal-records - an admin sees every record (or one user's), a user only their own. */
+    public function get_all_for($current_user, $user_id = null)
+    {
+        if ($current_user['role'] !== Roles::ADMIN) {
+            return $this->dao->get_by_user($current_user['id']);
+        }
+        return $user_id ? $this->get_by_user($user_id) : $this->dao->get_all();
+    }
+
+    /** 404 if it does not exist, 403 if it belongs to somebody else. */
+    public function get_by_id($id, $current_user = null)
+    {
+        $record = parent::get_by_id($id);
+        $this->check_owner($record, $current_user);
+        return $record;
+    }
+
+    public function add($record, $current_user = null)
     {
         $record = $this->empty_to_null($record, self::OPTIONAL_FIELDS);
+        $record = $this->set_owner($record, $current_user);
         $this->validate($record);
         $record = $this->clear_unused_columns($record);
 
@@ -37,17 +55,26 @@ class PersonalRecordService extends BaseService
     }
 
     /** Editing a record (e.g. fixing a typo) only checks the fields, not "better". */
-    public function update($record, $id)
+    public function update($record, $id, $current_user = null)
     {
         $record = $this->empty_to_null($record, self::OPTIONAL_FIELDS);
-        $this->get_by_id($id);
+        $existing = $this->get_by_id($id, $current_user);
+        // Rule: a record never changes its owner
+        $record['user_id'] = $existing['user_id'];
         $this->validate($record, $id);
         $this->dao->update($this->clear_unused_columns($record), $id);
         return $this->get_by_id($id);
     }
 
-    public function get_by_user($user_id)
+    public function delete($id, $current_user = null)
     {
+        $this->get_by_id($id, $current_user);
+        $this->dao->delete($id);
+    }
+
+    public function get_by_user($user_id, $current_user = null)
+    {
+        $this->check_user_access($user_id, $current_user);
         if (!$this->user_dao->get_by_id($user_id)) {
             throw new NotFoundException("User not found.");
         }

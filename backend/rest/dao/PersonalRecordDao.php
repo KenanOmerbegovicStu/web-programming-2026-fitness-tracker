@@ -3,15 +3,22 @@ require_once __DIR__ . '/BaseDao.php';
 
 class PersonalRecordDao extends BaseDao
 {
-    /** Every record row also contains the exercise name. */
-    private const SELECT = "SELECT pr.*, e.exercise_name, c.exercise_type
+    /** Every record row also contains the exercise name, its type and the owner's name. */
+    private const SELECT = "SELECT pr.*, e.exercise_name, c.exercise_type, u.full_name AS user_name
                             FROM personal_records pr
                             JOIN exercises e ON e.id = pr.exercise_id
-                            JOIN exercise_categories c ON c.id = e.category_id";
+                            JOIN exercise_categories c ON c.id = e.category_id
+                            JOIN users u ON u.id = pr.user_id";
 
     public function __construct()
     {
         parent::__construct('personal_records', ['user_id', 'exercise_id', 'max_weight_kg', 'reps_achieved', 'duration_seconds', 'distance_km', 'achieved_date', 'notes']);
+    }
+
+    /** Admin panel: every record of every user, with the user's name, newest first. */
+    public function get_all()
+    {
+        return $this->query(self::SELECT . " ORDER BY pr.achieved_date DESC, pr.id DESC");
     }
 
     public function get_by_user($user_id)

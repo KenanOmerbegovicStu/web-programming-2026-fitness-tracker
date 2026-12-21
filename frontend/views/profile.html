@@ -12,20 +12,20 @@
     <div class="col-lg-4 d-flex flex-column gap-4">
       <div class="card text-center">
         <div class="card-body p-4">
-          <span class="avatar avatar-lg mb-3">KT</span>
-          <h2 class="h4 mb-1">Keno Test</h2>
-          <p class="text-body-secondary mb-2">keno.test@example.com</p>
-          <span class="badge rounded-pill bg-primary-subtle text-primary-emphasis">User</span>
+          <span class="avatar avatar-lg mb-3" id="profile-initials"></span>
+          <h2 class="h4 mb-1" id="profile-name"></h2>
+          <p class="text-body-secondary mb-2" id="profile-email-text"></p>
+          <span class="badge rounded-pill bg-primary-subtle text-primary-emphasis" id="profile-role"></span>
         </div>
         <ul class="list-group list-group-flush text-start">
           <li class="list-group-item d-flex justify-content-between py-3">
-            <span class="text-body-secondary"><i class="bi bi-bullseye me-2"></i>Goal</span><span class="fw-semibold">Strength</span>
+            <span class="text-body-secondary"><i class="bi bi-bullseye me-2"></i>Goal</span><span class="fw-semibold" id="profile-goal-text">–</span>
           </li>
           <li class="list-group-item d-flex justify-content-between py-3">
-            <span class="text-body-secondary"><i class="bi bi-bar-chart-steps me-2"></i>Experience</span><span class="fw-semibold">Intermediate</span>
+            <span class="text-body-secondary"><i class="bi bi-bar-chart-steps me-2"></i>Experience</span><span class="fw-semibold" id="profile-level-text">–</span>
           </li>
           <li class="list-group-item d-flex justify-content-between py-3">
-            <span class="text-body-secondary"><i class="bi bi-calendar-heart me-2"></i>Member since</span><span class="fw-semibold">2 Sep 2026</span>
+            <span class="text-body-secondary"><i class="bi bi-calendar-heart me-2"></i>Member since</span><span class="fw-semibold" id="profile-since">–</span>
           </li>
         </ul>
       </div>
@@ -35,19 +35,19 @@
         <div class="card-body">
           <div class="row g-3 text-center">
             <div class="col-6">
-              <div class="stat-value fs-3 fw-bold">42</div>
+              <div class="stat-value fs-3 fw-bold" id="profile-workouts">–</div>
               <div class="small text-body-secondary">Workouts</div>
             </div>
             <div class="col-6">
-              <div class="stat-value fs-3 fw-bold">7</div>
+              <div class="stat-value fs-3 fw-bold" id="profile-records">–</div>
               <div class="small text-body-secondary">Personal records</div>
             </div>
             <div class="col-6">
-              <div class="stat-value fs-3 fw-bold">6 wk</div>
-              <div class="small text-body-secondary">Current streak</div>
+              <div class="stat-value fs-3 fw-bold" id="profile-hours">–</div>
+              <div class="small text-body-secondary">Hours trained</div>
             </div>
             <div class="col-6">
-              <div class="stat-value fs-3 fw-bold">Squat</div>
+              <div class="stat-value fs-3 fw-bold" id="profile-favourite">–</div>
               <div class="small text-body-secondary">Favourite exercise</div>
             </div>
           </div>
@@ -62,37 +62,40 @@
       <div class="card">
         <div class="card-header py-3"><i class="bi bi-person-gear me-2 text-primary"></i>Edit profile</div>
         <div class="card-body">
-          <form id="profile-form">
+          <div class="alert alert-danger d-none" id="profile-form-error" role="alert"></div>
+          <form id="profile-form" novalidate>
             <div class="row g-3">
               <div class="col-12 col-md-6">
                 <label for="profile-full-name" class="form-label">Full name</label>
-                <input type="text" class="form-control" id="profile-full-name" name="full_name" value="Keno Test" minlength="2" maxlength="100" required>
+                <input type="text" class="form-control" id="profile-full-name" name="full_name" minlength="2" maxlength="100" required>
               </div>
               <div class="col-12 col-md-6">
                 <label for="profile-email" class="form-label">Email address</label>
-                <input type="email" class="form-control" id="profile-email" name="email" value="keno.test@example.com" required>
+                <input type="email" class="form-control" id="profile-email" name="email" required>
               </div>
               <div class="col-12 col-md-6">
                 <label for="profile-fitness-goal" class="form-label">Fitness goal</label>
-                <select class="form-select" id="profile-fitness-goal" name="fitness_goal" required>
+                <select class="form-select" id="profile-fitness-goal" name="fitness_goal">
+                  <option value="">Not set</option>
                   <option value="muscle_gain">Muscle gain</option>
                   <option value="weight_loss">Weight loss</option>
-                  <option value="strength" selected>Strength</option>
+                  <option value="strength">Strength</option>
                   <option value="endurance">Endurance</option>
                   <option value="general_fitness">General fitness</option>
                 </select>
               </div>
               <div class="col-12 col-md-6">
                 <label for="profile-experience-level" class="form-label">Experience level</label>
-                <select class="form-select" id="profile-experience-level" name="experience_level" required>
+                <select class="form-select" id="profile-experience-level" name="experience_level">
+                  <option value="">Not set</option>
                   <option value="beginner">Beginner</option>
-                  <option value="intermediate" selected>Intermediate</option>
+                  <option value="intermediate">Intermediate</option>
                   <option value="advanced">Advanced</option>
                 </select>
               </div>
             </div>
             <div class="d-flex justify-content-end mt-4">
-              <button type="submit" class="btn btn-primary"><i class="bi bi-check2 me-1"></i>Save changes</button>
+              <button type="submit" class="btn btn-primary" id="profile-save"><i class="bi bi-check2 me-1"></i>Save changes</button>
             </div>
           </form>
         </div>
@@ -102,7 +105,8 @@
       <div class="card">
         <div class="card-header py-3"><i class="bi bi-key me-2 text-primary"></i>Change password</div>
         <div class="card-body">
-          <form id="password-form">
+          <div class="alert alert-danger d-none" id="password-form-error" role="alert"></div>
+          <form id="password-form" novalidate>
             <div class="row g-3">
               <div class="col-12">
                 <label for="password-current" class="form-label">Current password</label>
@@ -118,7 +122,7 @@
               </div>
             </div>
             <div class="d-flex justify-content-end mt-4">
-              <button type="submit" class="btn btn-primary"><i class="bi bi-shield-lock me-1"></i>Update password</button>
+              <button type="submit" class="btn btn-primary" id="password-save"><i class="bi bi-shield-lock me-1"></i>Update password</button>
             </div>
           </form>
         </div>
@@ -131,7 +135,7 @@
             <h2 class="h6 text-danger mb-1">Delete account</h2>
             <p class="small text-body-secondary mb-0">Removes your account, all workouts and personal records.</p>
           </div>
-          <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#account-delete-modal">
+          <button type="button" class="btn btn-outline-danger" id="account-delete">
             <i class="bi bi-trash me-1"></i>Delete account
           </button>
         </div>
@@ -149,11 +153,12 @@
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
-        Your account, all 42 workouts and 7 personal records will be deleted permanently.
+        Your account, all <span id="account-delete-workouts">your</span> workouts and <span id="account-delete-records">your</span> personal records will be deleted permanently.
+        <div class="alert alert-danger d-none mt-3 mb-0" id="account-delete-error" role="alert"></div>
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
-        <a href="#register" class="btn btn-danger"><i class="bi bi-trash me-1"></i>Delete account</a>
+        <button type="button" class="btn btn-danger" id="account-delete-confirm"><i class="bi bi-trash me-1"></i>Delete account</button>
       </div>
     </div>
   </div>

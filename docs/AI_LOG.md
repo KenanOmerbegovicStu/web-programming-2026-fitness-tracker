@@ -124,3 +124,58 @@
    `"total_minutes": "425"` (MySQL returns SUM() as a string). Found while writing the WorkoutStats schema
    from the real answer; fixed in WorkoutService by converting the totals to integers, so the code and the
    documentation agree.
+
+## Milestone 4
+
+### Tools and tasks
+- Claude Code (Claude Opus 5.5), planning: read the Milestone 4 requirements and Labs 07-11, checked the
+  Milestone 3 code and wrote a plan in four phases: A backend, B frontend infrastructure, C one view at a
+  time, D documentation.
+  Prompt: "okay check out what is required for milestone 4 and ive added the remaining lab files up until now
+  if theres anything you need tell me and lets check out what is currently required"
+  My decisions: firebase/php-jwt for the tokens; toastr, Chart.js and DataTables in the frontend; frontend
+  services and page scripts already now (only js/services/ talks to the API); the admin panel gets extra
+  Workouts and Records tabs; Log Workout saves the workout and its exercises in one request, in one database
+  transaction. I put my own JWT secret into backend/config/config.php (not committed).
+- Claude Code, Phase A (backend): AuthService and AuthRoutes (register, login, own profile, password,
+  delete account), the four middleware classes (Auth 401, Role 403, request log, error handler), ownership
+  checks in the services (the owner always comes from the token), the `exercises` array with a transaction in
+  WorkoutService, GET /users/{id}/progress for the chart, and the OpenAPI changes (bearer auth, 401/403 on
+  every protected route, AuthPaths).
+- Claude Code, Phase B and C (frontend): config.js, auth.js, rest-client.js (token on every request, 401 ->
+  login, 403 -> message), utils.js, one service file per resource and one page script per view; then every
+  view was connected, one at a time, and the static sample data was removed.
+  Prompts: "we can run tests later for now build b", "continue with phase c"
+- Claude in Chrome: Claude Code used it to click through every view as the user and as the admin (login,
+  wrong password, 401 with a changed token, 403 on the admin panel, every create/edit/delete) and to check
+  the views at 375px width.
+- Checks it ran: php -l, rest/services/test.php with a new Milestone 4 section (another user gets 403, a
+  user_id sent in the body is replaced by the token's, an invalid exercise row saves nothing), curl tests
+  through Apache, a comparison of all 42 routes with the OpenAPI document, node --check on all JS files and
+  the Lab 11 greps (no <script> or inline handlers in views, $.ajax only in rest-client.js).
+- What I checked myself, in the browser: login, wrong password, register and logout; every view as the
+  user (log workout per exercise type, history, library, wger Discover, progress and records, profile);
+  the admin panel CRUD and its filters; that admin links are hidden for the user and #admin-panel is
+  refused (403); a changed token sends me to login (401); the info and error log lines; Swagger with
+  Authorize; and the layout at mobile width.
+
+### Where the AI was wrong
+1. After the dashboard was connected, the browser still showed the old static Milestone 1 dashboard.
+   Claude Code noticed it in its own browser check. The reason: jquery.spapp loads each view with a normal
+   GET request, and Chrome kept serving the old copy from its cache. The fix was `cache: false` in
+   jquery.spapp.js. Its first version of that fix used `$.ajax`, which breaks our rule that `$.ajax` only
+   appears in rest-client.js; it saw that itself when it thought of the Lab 11 grep, and changed it to
+   `$.get({ ... cache: false })`.
+2. The admin panel's Workouts and Records tabs showed an empty "User" column as soon as a user was chosen
+   in the filter. Only the "all users" query joined the users table; the per-user queries in WorkoutDao and
+   PersonalRecordDao did not, so `user_name` was missing. Claude Code found it while testing the admin panel
+   in the browser and moved the JOIN into the shared SELECT, so every workout and record now has
+   `user_name`. rest/services/test.php still passed after the change.
+3. Less a wrong answer than a loop around the JWT secret. Claude Code asked me to "add" the JWT_SECRET
+   and JWT_EXPIRATION lines to config.php, and only a later sentence said that the old `change-me` line
+   had to be replaced. I said it was done, but my file was not saved yet, so it asked again. After I saved,
+   the old line was still there next to the new one, and PHP stopped with "Cannot redeclare
+   Config::JWT_SECRET()". So I was asked about the secret again and again although I had already made one.
+   The loop ended when Claude Code deleted the old line itself with `sed` (it checked that the line was
+   the old `change-me` one and did not print the secret), without asking me first. Lesson: show the exact
+   change (old line -> new line) once, check the saved file, and let me edit config.php myself.

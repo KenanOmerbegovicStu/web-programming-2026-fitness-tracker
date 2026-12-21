@@ -111,6 +111,53 @@ $new_records[] = attempt('add: Running 5 km in 1750 s (faster)', fn() => $record
 $new_records[] = attempt('add: first Plank record, 90 s', fn() => $records->add(['user_id' => 2, 'exercise_id' => 14, 'duration_seconds' => 90, 'achieved_date' => $today]));
 attempt('records of user #999', fn() => $records->get_by_user(999));
 
+echo "\n=== Milestone 4: ownership, the owner from the token, one transaction ===\n";
+// In the API these come from the verified JWT (Flight::get('user'))
+$keno = ['id' => 2, 'role' => 'user'];
+$lena = ['id' => 3, 'role' => 'user'];
+$admin = ['id' => 1, 'role' => 'admin'];
+if ($new_workout) {
+    $w = $new_workout['id'];
+    attempt("Keno reads his workout #$w", fn() => $workouts->get_by_id($w, $keno));
+    attempt("Lena reads Keno's workout #$w", fn() => $workouts->get_by_id($w, $lena));
+    attempt("Lena updates Keno's workout #$w", fn() => $workouts->update(['workout_date' => $today, 'workout_type' => 'Hacked'], $w, $lena));
+    attempt("Lena deletes Keno's workout #$w", fn() => $workouts->delete($w, $lena));
+    attempt("Lena reads the exercises of workout #$w", fn() => $workout_exercises->get_by_workout($w, $lena));
+    attempt("Lena adds an exercise to workout #$w", fn() => $workout_exercises->add(['workout_id' => $w, 'exercise_id' => 16, 'duration_seconds' => 60], $lena));
+    attempt("admin reads Keno's workout #$w", fn() => $workouts->get_by_id($w, $admin));
+}
+attempt("Lena: stats of Keno (user 2)", fn() => $workouts->get_stats_by_user(2, $lena));
+attempt("Lena: records of Keno (user 2)", fn() => $records->get_by_user(2, $lena));
+echo str_pad('GET /workouts as Lena: owners', 55, '.') . ' ' . implode(',', array_unique(array_column($workouts->get_all_for($lena), 'user_id'))) . "\n";
+echo str_pad('GET /workouts as admin: owners', 55, '.') . ' ' . implode(',', array_unique(array_column($workouts->get_all_for($admin), 'user_id'))) . "\n";
+
+$count_before = count($workouts->get_all_for($admin));
+attempt('Keno: workout, exercise 2 of 2 invalid', fn() => $workouts->add(['workout_date' => $today, 'workout_type' => 'Test Day', 'exercises' => [
+    ['exercise_id' => 3, 'sets' => 3, 'reps' => 5, 'weight_kg' => 100],
+    ['exercise_id' => 16, 'distance_km' => 5]
+]], $keno));
+echo str_pad('    nothing was saved (rollback)', 55, '.') . ' ' . (count($workouts->get_all_for($admin)) === $count_before ? 'yes' : 'NO (bad)') . "\n";
+$full_workout = attempt('Keno sends user_id 3 + 2 valid exercises', fn() => $workouts->add(['user_id' => 3, 'workout_date' => $today, 'workout_type' => 'Test Day', 'exercises' => [
+    ['exercise_id' => 3, 'sets' => 3, 'reps' => 5, 'weight_kg' => 100],
+    ['exercise_id' => 16, 'duration_seconds' => 1800, 'distance_km' => 5]
+]], $keno));
+if ($full_workout) {
+    $f = $full_workout['id'];
+    echo "    saved for user: {$full_workout['user_id']}, exercises: " . count($workout_exercises->get_by_workout($f)) . "\n";
+    attempt('Keno edits it: 1 exercise instead of 2', fn() => $workouts->update(['workout_date' => $today, 'workout_type' => 'Test Day', 'exercises' => [
+        ['exercise_id' => 14, 'sets' => 3, 'duration_seconds' => 60]
+    ]], $f, $keno));
+    echo "    exercises now: " . implode(', ', array_column($workout_exercises->get_by_workout($f), 'exercise_name')) . "\n";
+    echo str_pad('progress chart: Keno, Squat', 55, '.') . ' ' . count($workouts->get_progress(2, 3, $keno)) . " point(s)\n";
+    attempt("delete it as Keno", fn() => $workouts->delete($f, $keno));
+}
+$lena_record = attempt('Lena adds a Plank record with user_id 2', fn() => $records->add(['user_id' => 2, 'exercise_id' => 14, 'duration_seconds' => 30, 'achieved_date' => $today], $lena));
+if ($lena_record) {
+    echo "    saved for user: {$lena_record['user_id']}\n";
+    attempt("Keno deletes Lena's record", fn() => $records->delete($lena_record['id'], $keno));
+    $new_records[] = $lena_record;
+}
+
 echo "\n=== clean-up ===\n";
 foreach ($new_records as $record) {
     if ($record) attempt("delete record #{$record['id']}", fn() => $records->delete($record['id']));

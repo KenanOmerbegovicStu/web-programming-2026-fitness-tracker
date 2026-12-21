@@ -19,30 +19,75 @@ class WorkoutExerciseService extends BaseService
         $this->exercise_dao = $exercise_dao ?? new ExerciseDao();
     }
 
-    public function add($workout_exercise)
+    /** One row: 404 if it does not exist, 403 if its workout belongs to somebody else. */
+    public function get_by_id($id, $current_user = null)
+    {
+        $workout_exercise = parent::get_by_id($id);
+        $this->check_workout_owner($workout_exercise['workout_id'], $current_user);
+        return $workout_exercise;
+    }
+
+    public function add($workout_exercise, $current_user = null)
     {
         $workout_exercise = $this->empty_to_null($workout_exercise, self::OPTIONAL_FIELDS);
         $this->validate($workout_exercise);
+        // Rule: exercises can only be added to your own workouts
+        $this->check_workout_owner($workout_exercise['workout_id'], $current_user);
         $created = $this->dao->add($this->clear_unused_columns($workout_exercise));
         return $this->get_by_id($created['id']);
     }
 
-    public function update($workout_exercise, $id)
+    public function update($workout_exercise, $id, $current_user = null)
     {
         $workout_exercise = $this->empty_to_null($workout_exercise, self::OPTIONAL_FIELDS);
-        $this->get_by_id($id);
+        $existing = $this->get_by_id($id, $current_user);
+        // Rule: a row stays in its workout (it cannot be moved into the workout of somebody else)
+        $workout_exercise['workout_id'] = $existing['workout_id'];
         $this->validate($workout_exercise, $id);
         $this->dao->update($this->clear_unused_columns($workout_exercise), $id);
         return $this->get_by_id($id);
     }
 
-    /** The exercises of one workout, with name and type. */
-    public function get_by_workout($workout_id)
+    public function delete($id, $current_user = null)
     {
-        if (!$this->workout_dao->get_by_id($workout_id)) {
+        $this->get_by_id($id, $current_user);
+        $this->dao->delete($id);
+    }
+
+    /** The exercises of one workout, with name and type. */
+    public function get_by_workout($workout_id, $current_user = null)
+    {
+        $this->check_workout_owner($workout_id, $current_user);
+        return $this->dao->get_by_workout($workout_id);
+    }
+
+    /** Used by WorkoutService when a workout is saved with its exercises (inside its transaction). */
+    public function delete_by_workout($workout_id)
+    {
+        $this->dao->delete_by_workout($workout_id);
+    }
+
+    /** Progress chart: the logged values of one exercise over time. */
+    public function get_progress($user_id, $exercise_id)
+    {
+        Validator::integer($exercise_id, 'exercise_id', 1);
+        if (!$this->exercise_dao->get_by_id($exercise_id)) {
+            throw new NotFoundException("Exercise not found.");
+        }
+        return $this->dao->get_progress($user_id, $exercise_id);
+    }
+
+    /** The owner of a workout exercise is the owner of its workout. */
+    private function check_workout_owner($workout_id, $current_user)
+    {
+        $workout = $this->workout_dao->get_by_id($workout_id);
+        if (!$workout) {
             throw new NotFoundException("Workout not found.");
         }
-        return $this->dao->get_by_workout($workout_id);
+        if ($current_user !== null && $current_user['role'] !== Roles::ADMIN
+            && (int) $workout['user_id'] !== (int) $current_user['id']) {
+            throw new ForbiddenException("You can only access the exercises of your own workouts.");
+        }
     }
 
     protected function validate($workout_exercise, $id = null)
